@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Pune District Collector — Governance Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800;900&family=Noto+Serif:wght@400;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ── OFFICIAL MAHARASHTRA COLOUR PALETTE ─────────────────────────────────
+   Saffron/Orange : #FF6600  #E85D00  #FF8C2A
+   Navy Blue      : #003087  #002060  #1A4A8A
+   White/Cream    : #FFFFFF  #FFF8F0  #F5F0E8
+   Ashoka Green   : #138808  #0D6B06  #1AAA10
+   Gold Accent    : #C8960C  #D4A017  #E5B800
+   Alert Red      : #C0392B  #E74C3C
+────────────────────────────────────────────────────────────────────────── */
+:root {
+  --saffron:     #FF6600;
+  --saffron-dk:  #E85D00;
+  --saffron-lt:  #FF8C2A;
+  --saffron-bg:  #FFF3E6;
+  --navy:        #003087;
+  --navy-dk:     #002060;
+  --navy-lt:     #1A4A8A;
+  --navy-bg:     #E8EDF5;
+  --green:       #138808;
+  --green-dk:    #0D6B06;
+  --green-lt:    #1AAA10;
+  --green-bg:    #E6F4E6;
+  --gold:        #C8960C;
+  --gold-lt:     #E5B800;
+  --white:       #FFFFFF;
+  --cream:       #FFF8F2;
+  --parchment:   #F5EFE4;
+  --text-dark:   #1A1200;
+  --text-body:   #2D2408;
+  --text-muted:  #6B5E3E;
+  --text-light:  #9B8C6A;
+  --border:      #D4C4A0;
+  --border-lt:   #EAE0CC;
+  --danger:      #C0392B;
+  --danger-lt:   #F5C6C0;
+  --shadow:      0 4px 24px rgba(0,48,135,0.10);
+  --shadow-lg:   0 8px 48px rgba(0,48,135,0.16);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body {
+  font-family: 'Noto Sans', sans-serif;
+  background: var(--cream);
+  color: var(--text-body);
+  min-height: 100vh;
+}
+
+/* ── SCROLLBAR ─────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--parchment); }
+::-webkit-scrollbar-thumb { background: var(--navy-lt); border-radius: 4px; }
+
+/* ── HEADER ────────────────────────────────────────────────────────────── */
+#header {
+  background: linear-gradient(135deg, var(--navy-dk) 0%, var(--navy) 60%, var(--navy-lt) 100%);
+  border-bottom: 4px solid var(--saffron);
+  padding: 0;
+  position: sticky; top: 0; z-index: 200;
+  box-shadow: 0 4px 20px rgba(0,32,96,0.35);
+}
+.header-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 28px;
+}
+.header-brand { display: flex; align-items: center; gap: 14px; }
+.emblem {
+  width: 52px; height: 52px;
+  background: var(--white);
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  box-shadow: 0 0 0 4px rgba(200,150,12,0.25);
+}
+.brand-text h1 {
+  font-size: 17px; font-weight: 900; color: var(--white);
+  letter-spacing: 0.3px; font-family: 'Noto Serif', serif;
+  line-height: 1.2;
+}
+.brand-text p {
+  font-size: 10px; color: rgba(255,255,255,0.65); font-weight: 500;
+  letter-spacing: 1.5px; text-transform: uppercase; margin-top: 2px;
+}
+.header-meta { display: flex; align-items: center; gap: 12px; }
+.live-badge {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 20px; padding: 5px 12px; font-size: 11px; color: var(--white); font-weight: 700;
+}
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; animation: blink 1.4s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.date-badge {
+  background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 6px; padding: 5px 14px; font-size: 11px; color: rgba(255,255,255,0.8); font-weight: 600;
+}
+.tricolor-bar { height: 5px; display: flex; }
+.tricolor-bar div:nth-child(1){ flex:1; background:var(--saffron); }
+.tricolor-bar div:nth-child(2){ flex:1; background:var(--white); }
+.tricolor-bar div:nth-child(3){ flex:1; background:var(--green); }
+
+/* ── ALERTS BANNER ─────────────────────────────────────────────────────── */
+#alerts-banner {
+  background: linear-gradient(90deg, #C0392B, #E74C3C);
+  padding: 8px 28px;
+  display: flex; align-items: center; gap: 12px;
+  font-size: 11px; color: var(--white);
+}
+.alert-label { font-weight: 900; font-size: 12px; white-space: nowrap; }
+.alert-scroll { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.alert-scroll::-webkit-scrollbar { display: none; }
+.alert-chip {
+  background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 12px; padding: 2px 10px; white-space: nowrap; cursor: pointer;
+  transition: background 0.2s; font-weight: 600;
+}
+.alert-chip:hover { background: rgba(255,255,255,0.25); }
+
+/* ── LAYOUT ────────────────────────────────────────────────────────────── */
+#app { display: flex; min-height: calc(100vh - 75px); }
+
+/* ── SIDEBAR ───────────────────────────────────────────────────────────── */
+#sidebar {
+  width: 220px; flex-shrink: 0;
+  background: var(--navy-dk);
+  border-right: 3px solid var(--saffron);
+  padding: 20px 0;
+  display: flex; flex-direction: column;
+  position: sticky; top: 75px; height: calc(100vh - 75px); overflow-y: auto;
+}
+.sidebar-section-label {
+  font-size: 9px; font-weight: 800; letter-spacing: 2px;
+  text-transform: uppercase; color: rgba(255,255,255,0.35);
+  padding: 12px 18px 6px;
+}
+.nav-btn {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; padding: 10px 18px;
+  background: transparent; border: none; cursor: pointer;
+  font-family: 'Noto Sans', sans-serif; font-size: 13px; font-weight: 600;
+  color: rgba(255,255,255,0.6); text-align: left;
+  transition: all 0.18s; position: relative;
+  border-left: 3px solid transparent;
+}
+.nav-btn:hover { background: rgba(255,102,0,0.12); color: var(--white); border-left-color: var(--saffron-lt); }
+.nav-btn.active {
+  background: rgba(255,102,0,0.18);
+  color: var(--white);
+  border-left-color: var(--saffron);
+  font-weight: 800;
+}
+.nav-btn .nav-icon { font-size: 17px; width: 22px; text-align: center; }
+.nav-badge {
+  margin-left: auto; background: var(--danger);
+  color: var(--white); border-radius: 10px; padding: 1px 7px; font-size: 9px; font-weight: 900;
+}
+.sidebar-stats {
+  margin-top: auto; border-top: 1px solid rgba(255,255,255,0.1);
+  padding: 16px 18px;
+}
+.sidebar-stat { display: flex; justify-content: space-between; padding: 4px 0; font-size: 11px; }
+.sidebar-stat span:first-child { color: rgba(255,255,255,0.45); }
+.sidebar-stat span:last-child { color: var(--saffron-lt); font-weight: 800; }
+
+/* ── MAIN CONTENT ──────────────────────────────────────────────────────── */
+#main {
+  flex: 1; padding: 28px 32px; overflow-y: auto;
+  background: var(--cream);
+}
+
+/* ── PAGE SECTIONS ─────────────────────────────────────────────────────── */
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.25s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+
+/* ── PAGE HEADER ───────────────────────────────────────────────────────── */
+.page-header { margin-bottom: 24px; }
+.page-header .breadcrumb {
+  font-size: 10px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--saffron); margin-bottom: 6px;
+}
+.page-header h2 {
+  font-size: 24px; font-weight: 900; color: var(--navy-dk);
+  font-family: 'Noto Serif', serif; letter-spacing: -0.3px;
+}
+.page-header p { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+/* ── KPI CARDS GRID ────────────────────────────────────────────────────── */
+.kpi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 28px; }
+.kpi-card {
+  background: var(--white);
+  border: 1px solid var(--border-lt);
+  border-radius: 12px;
+  padding: 20px 22px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.kpi-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: linear-gradient(90deg, var(--saffron), var(--saffron-lt));
+}
+.kpi-card.green::before { background: linear-gradient(90deg, var(--green), var(--green-lt)); }
+.kpi-card.gold::before  { background: linear-gradient(90deg, var(--gold), var(--gold-lt)); }
+.kpi-card.navy::before  { background: linear-gradient(90deg, var(--navy), var(--navy-lt)); }
+.kpi-card.alert::before { background: linear-gradient(90deg, var(--danger), #E74C3C); }
+.kpi-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--saffron); }
+.kpi-card .alert-dot {
+  position: absolute; top: 12px; right: 12px;
+  width: 9px; height: 9px; border-radius: 50%; background: var(--danger);
+  box-shadow: 0 0 8px rgba(192,57,43,0.6); animation: blink 1.2s infinite;
+}
+.kpi-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.kpi-icon { font-size: 24px; }
+.kpi-badge {
+  font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 4px;
+  background: var(--saffron-bg); color: var(--saffron-dk); border: 1px solid rgba(255,102,0,0.25);
+}
+.kpi-badge.up   { background: var(--green-bg);  color: var(--green-dk);  border-color: rgba(19,136,8,0.25); }
+.kpi-badge.down { background: var(--danger-lt); color: var(--danger);    border-color: rgba(192,57,43,0.25); }
+.kpi-value { font-size: 24px; font-weight: 900; color: var(--navy-dk); letter-spacing: -0.5px; font-family: 'Noto Serif', serif; }
+.kpi-title { font-size: 11px; color: var(--text-muted); margin-top: 3px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.kpi-sub   { font-size: 10px; color: var(--text-light); margin-top: 5px; }
+.util-wrap { margin-top: 10px; }
+.util-bar { height: 5px; background: var(--border-lt); border-radius: 4px; overflow: hidden; }
+.util-fill { height: 100%; border-radius: 4px; transition: width 0.7s ease; }
+.util-label { font-size: 10px; color: var(--text-light); margin-top: 3px; }
+
+/* ── CHARTS ROW ────────────────────────────────────────────────────────── */
+.charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 28px; }
+.card {
+  background: var(--white);
+  border: 1px solid var(--border-lt);
+  border-radius: 12px;
+  padding: 20px 22px;
+  box-shadow: var(--shadow);
+}
+.card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+.card-title { font-size: 14px; font-weight: 800; color: var(--navy-dk); }
+.card-sub   { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.card-action {
+  background: var(--navy-bg); border: 1px solid rgba(0,48,135,0.2);
+  color: var(--navy); border-radius: 6px; padding: 5px 12px;
+  font-size: 11px; cursor: pointer; font-weight: 700; white-space: nowrap;
+  transition: all 0.2s; font-family: 'Noto Sans', sans-serif;
+}
+.card-action:hover { background: var(--navy); color: var(--white); }
+
+/* ── SECTOR BARS ───────────────────────────────────────────────────────── */
+.sector-bar-row {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+  cursor: pointer; padding: 6px 8px; border-radius: 6px; transition: background 0.15s;
+}
+.sector-bar-row:hover { background: var(--parchment); }
+.sector-label { font-size: 12px; width: 170px; color: var(--text-body); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sector-track { flex:1; height: 8px; background: var(--border-lt); border-radius: 4px; overflow:hidden; }
+.sector-fill  { height:100%; border-radius:4px; transition: width 0.6s ease; }
+.sector-pct   { font-size: 12px; font-weight: 800; width: 38px; text-align: right; }
+
+/* ── TALUKA MAP ────────────────────────────────────────────────────────── */
+.taluka-map-wrap {
+  background: linear-gradient(135deg, #EEF4FF, #F5F0E8);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  position: relative; padding-bottom: 68%; overflow: hidden;
+}
+.taluka-map-inner { position: absolute; inset: 0; }
+.taluka-node {
+  position: absolute; transform: translate(-50%,-50%);
+  cursor: pointer; transition: all 0.2s;
+}
+.taluka-node:hover { z-index: 10; }
+.taluka-circle {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 8px; font-weight: 800; text-align: center;
+  line-height: 1.2; transition: all 0.2s;
+  border: 2.5px solid;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.taluka-node:hover .taluka-circle { transform: scale(1.2); }
+.taluka-node.selected .taluka-circle { transform: scale(1.25); box-shadow: 0 4px 16px rgba(0,0,0,0.25); }
+.map-legend {
+  position: absolute; bottom: 10px; left: 10px;
+  display: flex; gap: 14px; font-size: 10px;
+}
+.legend-item { display: flex; align-items: center; gap: 5px; color: var(--text-muted); font-weight: 600; }
+.legend-dot { width: 9px; height: 9px; border-radius: 50%; }
+.map-label { position: absolute; top: 10px; right: 12px; font-size: 10px; color: var(--text-muted); font-style: italic; font-weight: 600; }
+
+/* ── ALERTS PANEL ──────────────────────────────────────────────────────── */
+.alert-card {
+  border-left: 4px solid;
+  border-radius: 0 10px 10px 0;
+  background: var(--white);
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: all 0.18s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.alert-card:hover { transform: translateX(4px); }
+.alert-card.critical { border-color: var(--danger); background: #FEF8F7; }
+.alert-card.high     { border-color: #E67E22; background: #FFFAF5; }
+.alert-card.medium   { border-color: var(--navy-lt); background: #F5F8FF; }
+.alert-card.low      { border-color: var(--green); background: var(--green-bg); }
+.alert-card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.severity-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.alert-title { font-size: 13px; font-weight: 800; color: var(--text-dark); }
+.alert-msg   { font-size: 12px; color: var(--text-muted); line-height: 1.55; }
+.alert-tags  { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.tag {
+  font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px;
+  border: 1px solid;
+}
+.tag-orange { background: var(--saffron-bg); color: var(--saffron-dk); border-color: rgba(255,102,0,0.25); }
+.tag-navy   { background: var(--navy-bg);    color: var(--navy);        border-color: rgba(0,48,135,0.2); }
+.tag-green  { background: var(--green-bg);   color: var(--green-dk);    border-color: rgba(19,136,8,0.2); }
+.tag-gold   { background: #FFF8E1;           color: var(--gold);        border-color: rgba(200,150,12,0.25); }
+
+/* ── DEPARTMENTS TABLE ─────────────────────────────────────────────────── */
+.dept-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 14px; }
+.dept-card {
+  background: var(--white); border: 1px solid var(--border-lt);
+  border-radius: 10px; padding: 16px 18px; cursor: pointer;
+  transition: all 0.18s; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.dept-card:hover { border-color: var(--saffron); transform: translateY(-2px); box-shadow: var(--shadow); }
+.dept-card.at-risk { border-color: rgba(192,57,43,0.3); background: #FEF9F8; }
+.dept-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.dept-name { font-size: 13px; font-weight: 800; color: var(--navy-dk); }
+.dept-sector { font-size: 10px; color: var(--text-muted); margin-top: 2px; font-weight: 600; }
+.dept-pct { font-size: 20px; font-weight: 900; font-family: 'Noto Serif', serif; }
+.dept-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-top: 10px; font-size: 11px; }
+.dept-stat-label { color: var(--text-light); font-size: 10px; }
+.dept-stat-val   { color: var(--navy-dk); font-weight: 800; }
+
+/* ── SCHEME CARDS ──────────────────────────────────────────────────────── */
+.scheme-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 14px; }
+.scheme-card {
+  background: var(--white); border: 1px solid var(--border-lt);
+  border-radius: 10px; padding: 16px 18px; cursor: pointer;
+  transition: all 0.18s; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.scheme-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.scheme-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.scheme-name   { font-size: 13px; font-weight: 800; color: var(--navy-dk); }
+.scheme-dept   { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+.scheme-pct    { font-size: 20px; font-weight: 900; font-family: 'Noto Serif', serif; }
+.scheme-stats  { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-top: 10px; font-size: 11px; }
+
+/* ── PROJECT CARDS ─────────────────────────────────────────────────────── */
+.project-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 14px; }
+.project-card {
+  background: var(--white); border: 1px solid var(--border-lt);
+  border-radius: 10px; padding: 16px 18px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  transition: all 0.18s;
+}
+.project-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.project-card.delayed { border-left: 4px solid var(--danger); }
+.project-card.on_track { border-left: 4px solid var(--green); }
+.project-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.project-name { font-size: 13px; font-weight: 800; color: var(--navy-dk); }
+.project-meta { font-size: 10px; color: var(--text-muted); margin-top: 2px; font-weight: 600; }
+.project-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 10px; font-size: 11px; }
+.project-stat-label { color: var(--text-light); font-size: 10px; }
+.project-stat-val   { color: var(--navy-dk); font-weight: 800; font-size: 12px; }
+
+/* ── TALUKA DETAIL ─────────────────────────────────────────────────────── */
+.taluka-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.taluka-kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.taluka-kpi {
+  background: var(--parchment); border: 1px solid var(--border-lt);
+  border-radius: 8px; padding: 10px 12px;
+}
+.taluka-kpi-label { font-size: 10px; color: var(--text-muted); font-weight: 600; }
+.taluka-kpi-val   { font-size: 16px; font-weight: 900; color: var(--navy-dk); font-family: 'Noto Serif', serif; }
+
+/* ── FILTER BUTTONS ────────────────────────────────────────────────────── */
+.filter-bar { display: flex; gap: 8px; margin-bottom: 20px; }
+.filter-btn {
+  background: var(--white); border: 1px solid var(--border);
+  color: var(--text-muted); border-radius: 6px; padding: 6px 14px;
+  font-size: 12px; cursor: pointer; font-weight: 700;
+  font-family: 'Noto Sans', sans-serif; transition: all 0.18s;
+}
+.filter-btn:hover { border-color: var(--saffron); color: var(--saffron-dk); }
+.filter-btn.active {
+  background: var(--saffron); border-color: var(--saffron);
+  color: var(--white);
+}
+
+/* ── BACK BTN ──────────────────────────────────────────────────────────── */
+.back-btn {
+  background: var(--navy-bg); border: 1px solid rgba(0,48,135,0.2);
+  color: var(--navy); border-radius: 8px; padding: 7px 16px;
+  font-size: 12px; cursor: pointer; font-weight: 800; margin-bottom: 22px;
+  font-family: 'Noto Sans', sans-serif; transition: all 0.2s; display: inline-block;
+}
+.back-btn:hover { background: var(--navy); color: var(--white); }
+
+/* ── AI ASSISTANT ──────────────────────────────────────────────────────── */
+#ai-fab {
+  position: fixed; bottom: 28px; right: 28px;
+  width: 60px; height: 60px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--navy-dk), var(--navy-lt));
+  border: 3px solid var(--saffron);
+  color: var(--white); font-size: 26px; cursor: pointer; z-index: 500;
+  box-shadow: 0 6px 28px rgba(0,48,135,0.45);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.2s;
+}
+#ai-fab:hover { transform: scale(1.1); }
+#ai-panel {
+  position: fixed; bottom: 100px; right: 28px;
+  width: 420px; height: 540px;
+  background: var(--white);
+  border: 2px solid var(--navy-lt);
+  border-radius: 16px;
+  display: none; flex-direction: column; z-index: 499;
+  box-shadow: 0 20px 80px rgba(0,48,135,0.25);
+  overflow: hidden;
+}
+#ai-panel.open { display: flex; }
+.ai-header {
+  background: linear-gradient(135deg, var(--navy-dk), var(--navy));
+  padding: 14px 18px;
+  display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 3px solid var(--saffron);
+}
+.ai-header h3 { font-size: 14px; font-weight: 900; color: var(--white); }
+.ai-header p  { font-size: 10px; color: rgba(255,255,255,0.6); margin-top: 1px; }
+.ai-close { background:none; border:none; color:rgba(255,255,255,0.7); font-size:20px; cursor:pointer; padding:0; }
+.ai-messages {
+  flex:1; overflow-y:auto; padding: 14px 16px;
+  display:flex; flex-direction:column; gap:10px;
+  background: var(--cream);
+}
+.ai-msg { display:flex; }
+.ai-msg.user  { justify-content:flex-end; }
+.ai-msg.bot   { justify-content:flex-start; }
+.ai-bubble {
+  max-width: 85%; border-radius: 12px; padding: 10px 14px;
+  font-size: 12px; line-height: 1.6;
+}
+.ai-msg.user .ai-bubble { background: var(--navy); color: var(--white); border-radius: 12px 12px 0 12px; }
+.ai-msg.bot  .ai-bubble { background: var(--white); color: var(--text-body); border: 1px solid var(--border-lt); border-radius: 12px 12px 12px 0; }
+.ai-quick { padding: 8px 14px; display:flex; gap:5px; flex-wrap:wrap; background: var(--parchment); border-top: 1px solid var(--border-lt); }
+.ai-quick-btn {
+  background: var(--white); border: 1px solid var(--border);
+  color: var(--navy); border-radius: 12px; padding: 3px 9px;
+  font-size: 10px; cursor: pointer; font-weight: 700;
+  font-family: 'Noto Sans', sans-serif; transition: all 0.15s;
+}
+.ai-quick-btn:hover { background: var(--saffron-bg); border-color: var(--saffron); color: var(--saffron-dk); }
+.ai-input-row { display:flex; gap:8px; padding: 10px 14px; border-top: 1px solid var(--border-lt); background: var(--white); }
+.ai-input {
+  flex:1; background: var(--parchment); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 12px; color: var(--text-body);
+  font-size: 12px; font-family: 'Noto Sans', sans-serif; outline:none;
+}
+.ai-input:focus { border-color: var(--navy); }
+.ai-send {
+  background: var(--navy); border:none; border-radius:8px;
+  padding: 8px 16px; color:var(--white); font-size:12px;
+  cursor:pointer; font-weight:800; font-family:'Noto Sans',sans-serif;
+  transition: background 0.2s;
+}
+.ai-send:hover { background: var(--saffron); }
+.ai-typing { display:flex; gap:4px; align-items:center; padding:8px 4px; }
+.typing-dot { width:7px; height:7px; border-radius:50%; background:var(--navy-lt); animation: tdot 1s ease-in-out infinite; }
+.typing-dot:nth-child(2){animation-delay:0.2s}
+.typing-dot:nth-child(3){animation-delay:0.4s}
+@keyframes tdot{ 0%,100%{opacity:0.3;transform:scale(0.8)} 50%{opacity:1;transform:scale(1.2)} }
+
+/* ── DIVIDER ───────────────────────────────────────────────────────────── */
+.divider { height: 1px; background: var(--border-lt); margin: 20px 0; }
+.section-label { font-size: 12px; font-weight: 800; color: var(--navy-dk); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="header">
+  <div class="header-inner">
+    <div class="header-brand">
+      <div class="emblem">🏛️</div>
+      <div class="brand-text">
+        <h1>जिल्हाधिकारी कार्यालय, पुणे</h1>
+        <p>District Collector · Pune District · Maharashtra Government</p>
+      </div>
+    </div>
+    <div class="header-meta">
+      <div class="date-badge">📅 FY 2024-25 · December 2024</div>
+      <div class="live-badge"><div class="live-dot"></div> LIVE DASHBOARD</div>
+    </div>
+  </div>
+  <div class="tricolor-bar"><div></div><div></div><div></div></div>
+</div>
+
+<!-- ALERTS BANNER -->
+<div id="alerts-banner">
+  <span class="alert-label">⚠ CRITICAL ALERTS (3):</span>
+  <div class="alert-scroll">
+    <span class="alert-chip" onclick="showPage('alerts')">Agriculture Underutilization (55%)</span>
+    <span class="alert-chip" onclick="showPage('alerts')">Indapur 3 Projects Delayed &gt;6 Months</span>
+    <span class="alert-chip" onclick="showPage('alerts')">Velhe Taluka DPI Critical: 60.2</span>
+    <span class="alert-chip" onclick="showPage('alerts')">Education Fund Lapse Risk — ₹142 Cr</span>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <nav id="sidebar">
+    <div class="sidebar-section-label">Navigation</div>
+    <button class="nav-btn active" onclick="showPage('home')" id="nav-home"><span class="nav-icon">⚡</span> Command Center</button>
+    <button class="nav-btn" onclick="showPage('budget')" id="nav-budget"><span class="nav-icon">💼</span> Budget & Expenditure</button>
+    <button class="nav-btn" onclick="showPage('departments')" id="nav-departments"><span class="nav-icon">🏢</span> Departments</button>
+    <button class="nav-btn" onclick="showPage('schemes')" id="nav-schemes"><span class="nav-icon">📋</span> Scheme Monitoring</button>
+    <button class="nav-btn" onclick="showPage('talukas')" id="nav-talukas"><span class="nav-icon">🗺️</span> Taluka Monitor</button>
+    <button class="nav-btn" onclick="showPage('projects')" id="nav-projects"><span class="nav-icon">🏗️</span> Dev. Works</button>
+    <button class="nav-btn" onclick="showPage('revenue')" id="nav-revenue"><span class="nav-icon">💰</span> Revenue Collection</button>
+    <button class="nav-btn" onclick="showPage('alerts')" id="nav-alerts"><span class="nav-icon">⚠️</span> AI Risk Alerts <span class="nav-badge">3</span></button>
+
+    <div class="sidebar-stats">
+      <div class="sidebar-section-label" style="padding:0 0 8px;">District Overview</div>
+      <div class="sidebar-stat"><span>Talukas</span><span>12</span></div>
+      <div class="sidebar-stat"><span>Departments</span><span>10</span></div>
+      <div class="sidebar-stat"><span>Schemes</span><span>8</span></div>
+      <div class="sidebar-stat"><span>Projects</span><span>12</span></div>
+      <div class="sidebar-stat"><span>Budget Util.</span><span>69.8%</span></div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main id="main">
+
+    <!-- ── PAGE: COMMAND CENTER ───────────────────────────────────────────── -->
+    <div class="page active" id="page-home">
+      <div class="page-header">
+        <div class="breadcrumb">Pune District · Maharashtra Government</div>
+        <h2>District Command Center</h2>
+        <p>FY 2024-25 Governance Intelligence Dashboard — Click any card to drill down</p>
+      </div>
+
+      <!-- KPI CARDS -->
+      <div class="kpi-grid">
+        <div class="kpi-card" onclick="showPage('budget')">
+          <div class="kpi-top">
+            <span class="kpi-icon">💼</span>
+            <span class="kpi-badge">FY 2024-25</span>
+          </div>
+          <div class="kpi-value">₹8,420 Cr</div>
+          <div class="kpi-title">Total Budget Allocation</div>
+          <div class="kpi-sub">+7.2% vs FY 2023-24 (₹7,850 Cr)</div>
+          <div class="util-wrap">
+            <div class="util-bar"><div class="util-fill" style="width:69.8%;background:var(--saffron)"></div></div>
+            <div class="util-label">69.8% utilized</div>
+          </div>
+        </div>
+        <div class="kpi-card navy" onclick="showPage('budget')">
+          <div class="kpi-top">
+            <span class="kpi-icon">📤</span>
+            <span class="kpi-badge up">↑15.2%</span>
+          </div>
+          <div class="kpi-value">₹5,876 Cr</div>
+          <div class="kpi-title">Total Expenditure</div>
+          <div class="kpi-sub">69.8% of allocation · ₹2,544 Cr remaining</div>
+          <div class="util-wrap">
+            <div class="util-bar"><div class="util-fill" style="width:69.8%;background:var(--navy-lt)"></div></div>
+            <div class="util-label">₹5,102 Cr in FY 2023-24</div>
+          </div>
+        </div>
+        <div class="kpi-card green" onclick="showPage('revenue')">
+          <div class="kpi-top">
+            <span class="kpi-icon">💰</span>
+            <span class="kpi-badge up">↑13.9%</span>
+          </div>
+          <div class="kpi-value">₹1,847 Cr</div>
+          <div class="kpi-title">Revenue Collection</div>
+          <div class="kpi-sub">Target ₹2,100 Cr · 87.9% achieved</div>
+          <div class="util-wrap">
+            <div class="util-bar"><div class="util-fill" style="width:87.9%;background:var(--green)"></div></div>
+            <div class="util-label">₹253 Cr pending collection</div>
+          </div>
+        </div>
+        <div class="kpi-card alert" onclick="showPage('budget')">
+          <div class="alert-dot"></div>
+          <div class="kpi-top">
+            <span class="kpi-icon">🏦</span>
+            <span class="kpi-badge down">⚠ 69.5%</span>
+          </div>
+          <div class="kpi-value">₹862 Cr</div>
+          <div class="kpi-title">DPDC Fund Utilization</div>
+          <div class="kpi-sub">₹1,240 Cr allocated · ₹378 Cr unspent</div>
+          <div class="util-wrap">
+            <div class="util-bar"><div class="util-fill" style="width:69.5%;background:var(--danger)"></div></div>
+            <div class="util-label">Below 72% Q3 benchmark</div>
+          </div>
+        </div>
+        <div class="kpi-card gold" onclick="showPage('projects')">
+          <div class="kpi-top">
+            <span class="kpi-icon">🏗️</span>
+            <span class="kpi-badge down">4 Delayed</span>
+          </div>
+          <div class="kpi-value">12 Projects</div>
+          <div class="kpi-title">Active Development Works</div>
+          <div class="kpi-sub">8 on track · 4 delayed · ₹738 Cr total cost</div>
+        </div>
+        <div class="kpi-card alert" onclick="showPage('alerts')">
+          <div class="alert-dot"></div>
+          <div class="kpi-top">
+            <span class="kpi-icon">⚠️</span>
+            <span class="kpi-badge down">3 Critical</span>
+          </div>
+          <div class="kpi-value">6 Alerts</div>
+          <div class="kpi-title">AI Financial Risk Alerts</div>
+          <div class="kpi-sub">3 critical · 2 high · 1 medium</div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW -->
+      <div class="charts-row">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Monthly Expenditure & Revenue</div>
+              <div class="card-sub">₹ Crores · Apr–Dec FY 2024-25</div>
+            </div>
+          </div>
+          <canvas id="chart-monthly" height="160"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Sector Budget Utilization</div>
+              <div class="card-sub">% utilized — click to explore departments</div>
+            </div>
+            <button class="card-action" onclick="showPage('budget')">View Details →</button>
+          </div>
+          <div id="sector-bars"></div>
+        </div>
+      </div>
+
+      <!-- MAP + ALERTS -->
+      <div class="charts-row">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Taluka Development Index</div>
+              <div class="card-sub">Click a taluka node to view details</div>
+            </div>
+            <button class="card-action" onclick="showPage('talukas')">All Talukas →</button>
+          </div>
+          <div class="taluka-map-wrap" id="map-home">
+            <div class="taluka-map-inner" id="map-nodes-home"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">AI Risk Alerts</div>
+              <div class="card-sub">Governance anomalies detected</div>
+            </div>
+            <button class="card-action" onclick="showPage('alerts')">All Alerts →</button>
+          </div>
+          <div id="home-alerts"></div>
+        </div>
+      </div>
+    </div><!-- /page-home -->
+
+    <!-- ── PAGE: BUDGET ──────────────────────────────────────────────────── -->
+    <div class="page" id="page-budget">
+      <button class="back-btn" onclick="showPage('home')">← Command Center</button>
+      <div class="page-header">
+        <div class="breadcrumb">Budget & Expenditure Analysis</div>
+        <h2>Budget Allocation & Utilization</h2>
+        <p>Sector-wise allocation, utilization and drilldown to departments</p>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-icon">💼</span><span class="kpi-badge">Approved</span></div>
+          <div class="kpi-value">₹8,420 Cr</div>
+          <div class="kpi-title">Total Allocation FY 24-25</div>
+        </div>
+        <div class="kpi-card navy">
+          <div class="kpi-top"><span class="kpi-icon">📤</span><span class="kpi-badge up">69.8%</span></div>
+          <div class="kpi-value">₹5,876 Cr</div>
+          <div class="kpi-title">Total Expenditure</div>
+        </div>
+        <div class="kpi-card gold">
+          <div class="kpi-top"><span class="kpi-icon">🏦</span></div>
+          <div class="kpi-value">₹2,544 Cr</div>
+          <div class="kpi-title">Remaining Budget</div>
+          <div class="kpi-sub">Unspent as of December 2024</div>
+        </div>
+      </div>
+      <div class="charts-row">
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Sector Budget vs Expenditure</div></div></div>
+          <canvas id="chart-budget-bar" height="200"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-header"><div><div class="card-title">Budget Distribution by Sector</div></div></div>
+          <canvas id="chart-budget-pie" height="200"></canvas>
+        </div>
+      </div>
+      <div class="section-label">Sector Details — Click to explore departments →</div>
+      <div class="dept-grid" id="sector-cards"></div>
+    </div>
+
+    <!-- ── PAGE: DEPARTMENTS ─────────────────────────────────────────────── -->
+    <div class="page" id="page-departments">
+      <button class="back-btn" onclick="showPage('budget')">← Budget</button>
+      <div class="page-header">
+        <div class="breadcrumb">Budget → Sectors → Departments</div>
+        <h2>Department-wise Expenditure</h2>
+        <p>10 departments · Click to explore scheme details</p>
+      </div>
+      <div class="dept-grid" id="dept-cards"></div>
+    </div>
+
+    <!-- ── PAGE: SCHEMES ─────────────────────────────────────────────────── -->
+    <div class="page" id="page-schemes">
+      <button class="back-btn" onclick="showPage('departments')">← Departments</button>
+      <div class="page-header">
+        <div class="breadcrumb">Budget → Departments → Schemes</div>
+        <h2>Scheme Performance Monitor</h2>
+        <p>8 major Central & State schemes · Budget, beneficiaries, completion tracking</p>
+      </div>
+      <div class="scheme-grid" id="scheme-cards"></div>
+    </div>
+
+    <!-- ── PAGE: TALUKAS ─────────────────────────────────────────────────── -->
+    <div class="page" id="page-talukas">
+      <button class="back-btn" onclick="showPage('schemes')">← Schemes</button>
+      <div class="page-header">
+        <div class="breadcrumb">Taluka Development Monitor</div>
+        <h2>12 Talukas · Pune District</h2>
+        <p>Click any taluka on the map or list to view detailed development data</p>
+      </div>
+      <div class="taluka-detail-grid">
+        <div>
+          <div class="taluka-map-wrap" id="map-talukas">
+            <div class="taluka-map-inner" id="map-nodes-talukas"></div>
+          </div>
+          <div style="margin-top:14px;" id="taluka-list"></div>
+        </div>
+        <div id="taluka-detail-panel">
+          <div class="card" style="text-align:center;padding:40px 20px;">
+            <div style="font-size:40px;margin-bottom:12px;">🗺️</div>
+            <div style="font-size:14px;color:var(--text-muted);font-weight:700;">Select a Taluka</div>
+            <div style="font-size:12px;color:var(--text-light);margin-top:4px;">Click on the map or list to view taluka details and projects</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PAGE: PROJECTS ────────────────────────────────────────────────── -->
+    <div class="page" id="page-projects">
+      <button class="back-btn" onclick="showPage('home')">← Command Center</button>
+      <div class="page-header">
+        <div class="breadcrumb">Development Works & Infrastructure</div>
+        <h2>Project Monitoring Dashboard</h2>
+        <p>12 active projects · 4 delayed · Click filter to narrow view</p>
+      </div>
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterProjects('all',this)">All Projects (12)</button>
+        <button class="filter-btn" onclick="filterProjects('on_track',this)">On Track (8)</button>
+        <button class="filter-btn" onclick="filterProjects('delayed',this)">Delayed (4)</button>
+      </div>
+      <div class="project-grid" id="project-cards"></div>
+    </div>
+
+    <!-- ── PAGE: REVENUE ─────────────────────────────────────────────────── -->
+    <div class="page" id="page-revenue">
+      <button class="back-btn" onclick="showPage('home')">← Command Center</button>
+      <div class="page-header">
+        <div class="breadcrumb">Revenue & Finance</div>
+        <h2>Revenue Collection Dashboard</h2>
+        <p>District revenue · Taluka-wise collection performance</p>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card gold">
+          <div class="kpi-top"><span class="kpi-icon">🎯</span></div>
+          <div class="kpi-value">₹2,100 Cr</div>
+          <div class="kpi-title">Annual Revenue Target</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-top"><span class="kpi-icon">✅</span><span class="kpi-badge up">87.9%</span></div>
+          <div class="kpi-value">₹1,847 Cr</div>
+          <div class="kpi-title">Revenue Collected</div>
+          <div class="kpi-sub">+13.9% vs previous year ₹1,620 Cr</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-icon">📊</span><span class="kpi-badge down">Pending</span></div>
+          <div class="kpi-value">₹253 Cr</div>
+          <div class="kpi-title">Balance to Collect</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Taluka-wise Revenue Collection (₹ Cr)</div><div class="card-sub">Target vs Collected</div></div></div>
+        <canvas id="chart-revenue" height="180"></canvas>
+      </div>
+    </div>
+
+    <!-- ── PAGE: ALERTS ──────────────────────────────────────────────────── -->
+    <div class="page" id="page-alerts">
+      <button class="back-btn" onclick="showPage('home')">← Command Center</button>
+      <div class="page-header">
+        <div class="breadcrumb">AI Risk Detection Engine</div>
+        <h2>Governance Risk Alerts</h2>
+        <p>AI-powered anomaly detection · Real-time governance intelligence</p>
+      </div>
+      <div id="alert-cards"></div>
+      <div class="card" style="margin-top:20px;border-left:4px solid var(--navy);">
+        <div class="card-title" style="color:var(--navy);margin-bottom:8px;">🤖 AI Anomaly Detection Engine</div>
+        <p style="font-size:12px;color:var(--text-muted);line-height:1.75;">
+          The AI engine continuously monitors <strong>6 risk dimensions</strong>: budget underutilization, sudden spending spikes, project delays, cost overruns, taluka development imbalance, and scheme coverage gaps.
+          Alerts are generated when thresholds exceed 2σ from district averages. Currently monitoring:
+          <strong>12 talukas · 10 departments · 8 schemes · 12 active projects · ₹8,420 Cr budget</strong>.
+          Use the Collector AI Assistant (🤖 button) for natural language queries on any alert.
+        </p>
+      </div>
+    </div>
+
+  </main><!-- /main -->
+</div><!-- /app -->
+
+<!-- AI ASSISTANT -->
+<button id="ai-fab" onclick="toggleAI()" title="Collector AI Assistant">🤖</button>
+<div id="ai-panel">
+  <div class="ai-header">
+    <div>
+      <h3>🤖 Collector AI Assistant</h3>
+      <p>Powered by Claude · Pune District Intelligence</p>
+    </div>
+    <button class="ai-close" onclick="toggleAI()">✕</button>
+  </div>
+  <div class="ai-messages" id="ai-messages"></div>
+  <div class="ai-quick">
+    <button class="ai-quick-btn" onclick="aiQuick('Which departments have the lowest budget utilization?')">Lowest utilization depts</button>
+    <button class="ai-quick-btn" onclick="aiQuick('Which talukas need immediate intervention?')">Talukas needing action</button>
+    <button class="ai-quick-btn" onclick="aiQuick('Show delayed DPDC projects')">Delayed projects</button>
+    <button class="ai-quick-btn" onclick="aiQuick('Which scheme has the lowest beneficiary coverage?')">Lowest scheme coverage</button>
+  </div>
+  <div class="ai-input-row">
+    <input class="ai-input" id="ai-input" placeholder="Ask about district governance..." onkeydown="if(event.key==='Enter')aiSend()"/>
+    <button class="ai-send" onclick="aiSend()">Send</button>
+  </div>
+</div>
+
+<script>
+// ── DATA ─────────────────────────────────────────────────────────────────
+const SECTORS = [
+  { name: "General Administration", budget: 980,  spent: 712,  color: "#003087", icon: "🏛️" },
+  { name: "Social Services",         budget: 2240, spent: 1482, color: "#138808", icon: "🤝" },
+  { name: "Economic Services",       budget: 1620, spent: 1048, color: "#FF6600", icon: "📈" },
+  { name: "Infrastructure Dev.",     budget: 1840, spent: 1142, color: "#C8960C", icon: "🏗️" },
+  { name: "Revenue & Finance",       budget: 720,  spent: 598,  color: "#C0392B", icon: "💰" },
+  { name: "Scheme Implementation",   budget: 1020, spent: 694,  color: "#1A4A8A", icon: "📋" },
+];
+
+const DEPARTMENTS = [
+  { name: "District Administration", sector: "General Admin",    budget: 480, spent: 362, util: 75.4, alert: false },
+  { name: "Agriculture",             sector: "Economic",         budget: 680, spent: 374, util: 55.0, alert: true  },
+  { name: "Rural Development",       sector: "Social Services",  budget: 840, spent: 612, util: 72.9, alert: false },
+  { name: "Public Works Dept.",      sector: "Infrastructure",   budget: 1240,spent: 842, util: 67.9, alert: false },
+  { name: "Health",                  sector: "Social Services",  budget: 720, spent: 498, util: 69.2, alert: false },
+  { name: "Education",               sector: "Social Services",  budget: 680, spent: 372, util: 54.7, alert: true  },
+  { name: "Water Supply",            sector: "Infrastructure",   budget: 600, spent: 300, util: 50.0, alert: true  },
+  { name: "Social Welfare",          sector: "Social Services",  budget: 420, spent: 284, util: 67.6, alert: false },
+  { name: "Urban Development",       sector: "Infrastructure",   budget: 480, spent: 312, util: 65.0, alert: false },
+  { name: "Police Administration",   sector: "General Admin",    budget: 380, spent: 298, util: 78.4, alert: false },
+];
+
+const SCHEMES = [
+  { name: "MGNREGA",              dept: "Rural Development", budget: 420, spent: 318, ben: 48200,  comp: 75.7, talukas: 12, color: "#138808" },
+  { name: "PMAY Housing",         dept: "Urban Development", budget: 380, spent: 224, ben: 12800,  comp: 58.9, talukas: 10, color: "#003087" },
+  { name: "Jal Jeevan Mission",   dept: "Water Supply",      budget: 480, spent: 264, ben: 98400,  comp: 55.0, talukas: 12, color: "#1A4A8A" },
+  { name: "Swachh Bharat Mission",dept: "Rural Development", budget: 220, spent: 168, ben: 42100,  comp: 76.4, talukas: 11, color: "#0D6B06" },
+  { name: "Agriculture Subsidy",  dept: "Agriculture",       budget: 340, spent: 182, ben: 68400,  comp: 53.5, talukas: 12, color: "#E85D00" },
+  { name: "Crop Insurance",       dept: "Agriculture",       budget: 280, spent: 148, ben: 54200,  comp: 52.9, talukas: 12, color: "#C8960C" },
+  { name: "Nutrition Programs",   dept: "Health",            budget: 180, spent: 142, ben: 84200,  comp: 78.9, talukas: 12, color: "#C0392B" },
+  { name: "Rural Employment",     dept: "Rural Development", budget: 240, spent: 178, ben: 38600,  comp: 74.2, talukas: 10, color: "#1A4A8A" },
+];
+
+const TALUKAS = [
+  { id:"haveli",   name:"Haveli",   budget:920,  spent:712, util:77.4, dpi:78.2, projects:48, schemes:8, ben:124500, infra:312, x:48, y:52 },
+  { id:"mulshi",   name:"Mulshi",   budget:480,  spent:298, util:62.1, dpi:61.4, projects:22, schemes:7, ben:48200,  infra:128, x:26, y:38 },
+  { id:"junnar",   name:"Junnar",   budget:620,  spent:401, util:64.7, dpi:63.8, projects:31, schemes:8, ben:72100,  infra:168, x:54, y:14 },
+  { id:"ambegaon", name:"Ambegaon", budget:540,  spent:298, util:55.2, dpi:54.1, projects:26, schemes:7, ben:58400,  infra:142, x:37, y:22 },
+  { id:"shirur",   name:"Shirur",   budget:590,  spent:432, util:73.2, dpi:72.8, projects:29, schemes:8, ben:68900,  infra:182, x:74, y:36 },
+  { id:"daund",    name:"Daund",    budget:560,  spent:398, util:71.1, dpi:70.3, projects:27, schemes:7, ben:64200,  infra:172, x:80, y:56 },
+  { id:"baramati", name:"Baramati", budget:680,  spent:512, util:75.3, dpi:74.9, projects:35, schemes:8, ben:89600,  infra:224, x:74, y:72 },
+  { id:"indapur",  name:"Indapur",  budget:520,  spent:312, util:60.0, dpi:58.7, projects:24, schemes:6, ben:56800,  infra:138, x:88, y:78 },
+  { id:"bhor",     name:"Bhor",     budget:430,  spent:289, util:67.2, dpi:66.1, projects:19, schemes:7, ben:42300,  infra:112, x:44, y:72 },
+  { id:"velhe",    name:"Velhe",    budget:320,  spent:198, util:61.9, dpi:60.2, projects:14, schemes:6, ben:28700,  infra:88,  x:28, y:62 },
+  { id:"maval",    name:"Maval",    budget:480,  spent:324, util:67.5, dpi:66.8, projects:21, schemes:7, ben:54100,  infra:142, x:20, y:46 },
+  { id:"purandar", name:"Purandar", budget:380,  spent:242, util:63.7, dpi:62.4, projects:18, schemes:7, ben:38900,  infra:98,  x:58, y:66 },
+];
+
+const PROJECTS = [
+  { name:"Pune-Nashik Highway Widening",    dept:"Public Works Dept.", taluka:"junnar",   cost:184, spent:112, contractor:"L&T Infrastructure", start:"Jun 2023", end:"Mar 2025", comp:61, status:"delayed"  },
+  { name:"Baramati Urban Water Supply",     dept:"Water Supply",        taluka:"baramati", cost:92,  spent:48,  contractor:"SPML Infra",         start:"Jan 2024", end:"Sep 2025", comp:52, status:"on_track" },
+  { name:"Ambegaon PHC Construction",       dept:"Health",              taluka:"ambegaon", cost:42,  spent:18,  contractor:"Tata Projects",      start:"Mar 2024", end:"Jun 2025", comp:43, status:"delayed"  },
+  { name:"Indapur Lift Irrigation Scheme",  dept:"Water Supply",        taluka:"indapur",  cost:128, spent:54,  contractor:"HCC Ltd",            start:"Sep 2023", end:"Dec 2025", comp:42, status:"delayed"  },
+  { name:"Haveli Smart Road Network",       dept:"Public Works Dept.",  taluka:"haveli",   cost:68,  spent:52,  contractor:"Dilip Buildcon",     start:"Jan 2024", end:"Mar 2025", comp:76, status:"on_track" },
+  { name:"Shirur Digital School",           dept:"Education",           taluka:"shirur",   cost:18,  spent:14,  contractor:"NCC Ltd",            start:"Feb 2024", end:"Feb 2025", comp:78, status:"on_track" },
+  { name:"Mulshi Eco Tourism Development",  dept:"Rural Development",   taluka:"mulshi",   cost:34,  spent:12,  contractor:"MIDC",               start:"Apr 2024", end:"Mar 2026", comp:35, status:"on_track" },
+  { name:"Daund Grain Storage Facility",    dept:"Agriculture",         taluka:"daund",    cost:24,  spent:18,  contractor:"FCI",                start:"Mar 2024", end:"Jun 2025", comp:75, status:"on_track" },
+  { name:"Bhor Bridge Reconstruction",      dept:"Public Works Dept.",  taluka:"bhor",     cost:56,  spent:28,  contractor:"Afcons",             start:"May 2024", end:"Nov 2025", comp:50, status:"on_track" },
+  { name:"Purandar Rural Housing Cluster",  dept:"Urban Development",   taluka:"purandar", cost:48,  spent:22,  contractor:"MHADA",              start:"Feb 2024", end:"Aug 2025", comp:46, status:"delayed"  },
+  { name:"Velhe Tribal School Upgrade",     dept:"Education",           taluka:"velhe",    cost:14,  spent:8,   contractor:"ZP Contractors",     start:"Jun 2024", end:"May 2025", comp:57, status:"on_track" },
+  { name:"Junnar Water Pipeline Phase II",  dept:"Water Supply",        taluka:"junnar",   cost:72,  spent:28,  contractor:"VA Tech Wabag",      start:"Apr 2024", end:"Mar 2026", comp:39, status:"on_track" },
+];
+
+const ALERTS = [
+  { severity:"critical", title:"Agriculture Budget Underutilization",    msg:"Agriculture department is at 55% utilization — 45% below Q3 benchmark. Risk of lapsing ₹186 Cr by FY end. Immediate departmental review required.", taluka:null,       dept:"Agriculture",     tags:["Economic Services"] },
+  { severity:"critical", title:"Indapur Projects Critically Delayed",    msg:"3 infrastructure projects in Indapur taluka are delayed by more than 6 months. Beneficiary impact: 18,400 households without essential services.", taluka:"Indapur",   dept:"Public Works",    tags:["Infrastructure"] },
+  { severity:"critical", title:"Velhe Taluka DPI at Critical Low",       msg:"Velhe Taluka Development Index at 60.2 — lowest in Pune district. Multi-sector intervention required. Equity gap vs district average (68.8) is widening.", taluka:"Velhe",     dept:null,             tags:["Development Equity"] },
+  { severity:"high",     title:"Ambegaon Per-Capita Infrastructure Low", msg:"Ambegaon taluka infrastructure spending per capita (₹842) is 38% below district average of ₹1,362. Structural equity concern flagged.", taluka:"Ambegaon",  dept:null,             tags:["Infrastructure","Equity"] },
+  { severity:"high",     title:"Jal Jeevan Mission Behind Schedule",     msg:"JJM at 55% completion with only 6 months remaining. 44,200 households still unconnected. Escalation to CEO, ZP recommended.", taluka:null,       dept:"Water Supply",    tags:["Social Services","JJM"] },
+  { severity:"medium",   title:"Education Fund Lapse Risk",              msg:"Education department at 54.7% utilization. Q4 spending acceleration required to prevent ₹142 Cr from lapsing.", taluka:null,       dept:"Education",       tags:["Social Services"] },
+];
+
+const MONTHLY = [
+  {m:"Apr",exp:284,rev:142},{m:"May",exp:312,rev:168},{m:"Jun",exp:398,rev:184},
+  {m:"Jul",exp:462,rev:198},{m:"Aug",exp:524,rev:212},{m:"Sep",exp:612,rev:224},
+  {m:"Oct",exp:698,rev:248},{m:"Nov",exp:724,rev:268},{m:"Dec",exp:662,rev:201},
+];
+
+// ── NAVIGATION ─────────────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const nb = document.getElementById('nav-' + id);
+  if (nb) nb.classList.add('active');
+  // Init charts on show
+  if (id === 'home')       { initMonthlyChart(); initSectorBars(); initHomeMaps(); initHomeAlerts(); }
+  if (id === 'budget')     { initBudgetCharts(); initSectorCards(); }
+  if (id === 'departments') initDeptCards();
+  if (id === 'schemes')    initSchemeCards();
+  if (id === 'talukas')    initTalukaPage();
+  if (id === 'projects')   initProjectCards('all');
+  if (id === 'revenue')    initRevenueChart();
+  if (id === 'alerts')     initAlertCards();
+}
+
+// ── UTIL HELPERS ──────────────────────────────────────────────────────
+function utilColor(v) {
+  return v >= 75 ? '#138808' : v >= 65 ? '#FF6600' : v >= 55 ? '#C8960C' : '#C0392B';
+}
+function dpiColor(v) {
+  return v >= 75 ? '#138808' : v >= 65 ? '#C8960C' : '#C0392B';
+}
+function tag(label, cls) {
+  return `<span class="tag ${cls}">${label}</span>`;
+}
+
+// ── MONTHLY CHART ─────────────────────────────────────────────────────
+let chartMonthly;
+function initMonthlyChart() {
+  const ctx = document.getElementById('chart-monthly');
+  if (!ctx) return;
+  if (chartMonthly) chartMonthly.destroy();
+  chartMonthly = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: MONTHLY.map(m => m.m),
+      datasets: [
+        { label:'Expenditure', data: MONTHLY.map(m=>m.exp), borderColor:'#003087', backgroundColor:'rgba(0,48,135,0.08)', borderWidth:2.5, fill:true, tension:0.4, pointRadius:3 },
+        { label:'Revenue',     data: MONTHLY.map(m=>m.rev), borderColor:'#138808', backgroundColor:'rgba(19,136,8,0.06)',  borderWidth:2.5, fill:true, tension:0.4, pointRadius:3 },
+      ]
+    },
+    options: { responsive:true, plugins:{ legend:{ labels:{ color:'#2D2408', font:{family:'Noto Sans',size:11} } } }, scales:{ x:{ ticks:{color:'#9B8C6A',font:{size:10}}, grid:{color:'rgba(0,0,0,0.04)'} }, y:{ ticks:{color:'#9B8C6A',font:{size:10}}, grid:{color:'rgba(0,0,0,0.06)'} } } }
+  });
+}
+
+// ── SECTOR BARS ───────────────────────────────────────────────────────
+function initSectorBars() {
+  const el = document.getElementById('sector-bars');
+  if (!el) return;
+  el.innerHTML = SECTORS.map(s => {
+    const p = ((s.spent/s.budget)*100).toFixed(0);
+    return `<div class="sector-bar-row" onclick="showPage('departments')">
+      <div class="sector-label">${s.icon} ${s.name}</div>
+      <div class="sector-track"><div class="sector-fill" style="width:${p}%;background:${s.color}"></div></div>
+      <div class="sector-pct" style="color:${s.color}">${p}%</div>
+    </div>`;
+  }).join('');
+}
+
+// ── HOME MAP ──────────────────────────────────────────────────────────
+function renderMap(containerId) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = TALUKAS.map(t => `
+    <div class="taluka-node" style="left:${t.x}%;top:${t.y}%" onclick="showPage('talukas');setTimeout(()=>selectTaluka('${t.id}'),200)" title="${t.name} — DPI: ${t.dpi}">
+      <div class="taluka-circle" style="background:${dpiColor(t.dpi)}22;border-color:${dpiColor(t.dpi)};color:${dpiColor(t.dpi)}">
+        ${t.name}
+      </div>
+    </div>
+  `).join('') + `
+    <div class="map-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#138808"></div>DPI ≥75</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#C8960C"></div>65–75</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#C0392B"></div>&lt;65</div>
+    </div>
+    <div class="map-label">Pune District, Maharashtra</div>
+  `;
+}
+function initHomeMaps() {
+  renderMap('map-nodes-home');
+}
+
+// ── HOME ALERTS ───────────────────────────────────────────────────────
+function initHomeAlerts() {
+  const el = document.getElementById('home-alerts');
+  if (!el) return;
+  el.innerHTML = ALERTS.slice(0,4).map(a => {
+    const sc = {critical:'#C0392B',high:'#E67E22',medium:'#1A4A8A',low:'#138808'}[a.severity];
+    return `<div class="alert-card ${a.severity}" onclick="showPage('alerts')">
+      <div class="alert-card-header">
+        <div class="severity-dot" style="background:${sc}"></div>
+        <div class="alert-title">${a.title}</div>
+      </div>
+      <div class="alert-msg">${a.msg.slice(0,90)}…</div>
+    </div>`;
+  }).join('');
+}
+
+// ── BUDGET CHARTS ─────────────────────────────────────────────────────
+let chartBudgetBar, chartBudgetPie;
+function initBudgetCharts() {
+  const ctx1 = document.getElementById('chart-budget-bar');
+  const ctx2 = document.getElementById('chart-budget-pie');
+  if (chartBudgetBar) chartBudgetBar.destroy();
+  if (chartBudgetPie) chartBudgetPie.destroy();
+  if (ctx1) {
+    chartBudgetBar = new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: SECTORS.map(s => s.name.split(' ')[0]),
+        datasets: [
+          { label:'Allocated', data: SECTORS.map(s=>s.budget), backgroundColor:'rgba(0,48,135,0.15)', borderColor:'rgba(0,48,135,0.4)', borderWidth:1 },
+          { label:'Spent',     data: SECTORS.map(s=>s.spent),  backgroundColor: SECTORS.map(s=>s.color+'CC'), borderColor: SECTORS.map(s=>s.color), borderWidth:1 }
+        ]
+      },
+      options: { responsive:true, plugins:{ legend:{ labels:{ color:'#2D2408', font:{size:11} } } }, scales:{ x:{ ticks:{color:'#9B8C6A',font:{size:10}} }, y:{ ticks:{color:'#9B8C6A',font:{size:10}} } } }
+    });
+  }
+  if (ctx2) {
+    chartBudgetPie = new Chart(ctx2, {
+      type: 'doughnut',
+      data: {
+        labels: SECTORS.map(s=>s.name),
+        datasets:[{ data: SECTORS.map(s=>s.budget), backgroundColor: SECTORS.map(s=>s.color+'CC'), borderColor: SECTORS.map(s=>s.color), borderWidth:2 }]
+      },
+      options: { responsive:true, plugins:{ legend:{ position:'right', labels:{ color:'#2D2408', font:{size:10}, boxWidth:12 } } } }
+    });
+  }
+}
+
+function initSectorCards() {
+  const el = document.getElementById('sector-cards');
+  if (!el) return;
+  el.innerHTML = SECTORS.map(s => {
+    const p = ((s.spent/s.budget)*100).toFixed(1);
+    return `<div class="dept-card" onclick="showPage('departments')">
+      <div class="dept-header">
+        <div><div class="dept-name">${s.icon} ${s.name}</div><div class="dept-sector">Budget: ₹${s.budget} Cr</div></div>
+        <div class="dept-pct" style="color:${s.color}">${p}%</div>
+      </div>
+      <div class="util-bar"><div class="util-fill" style="width:${p}%;background:${s.color}"></div></div>
+      <div class="dept-stats">
+        <div><div class="dept-stat-label">Allocated</div><div class="dept-stat-val">₹${s.budget} Cr</div></div>
+        <div><div class="dept-stat-label">Spent</div><div class="dept-stat-val">₹${s.spent} Cr</div></div>
+        <div><div class="dept-stat-label">Remaining</div><div class="dept-stat-val">₹${s.budget-s.spent} Cr</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── DEPT CARDS ────────────────────────────────────────────────────────
+function initDeptCards() {
+  const el = document.getElementById('dept-cards');
+  if (!el) return;
+  el.innerHTML = DEPARTMENTS.map(d => {
+    const c = utilColor(d.util);
+    return `<div class="dept-card ${d.alert?'at-risk':''}" onclick="showPage('schemes')">
+      <div class="dept-header">
+        <div><div class="dept-name">${d.name}</div><div class="dept-sector">Sector: ${d.sector}</div></div>
+        <div>
+          <div class="dept-pct" style="color:${c}">${d.util}%</div>
+          ${d.alert ? `<span class="tag tag-orange" style="font-size:9px">⚠ At Risk</span>` : ''}
+        </div>
+      </div>
+      <div class="util-bar"><div class="util-fill" style="width:${d.util}%;background:${c}"></div></div>
+      <div class="dept-stats">
+        <div><div class="dept-stat-label">Allocated</div><div class="dept-stat-val">₹${d.budget} Cr</div></div>
+        <div><div class="dept-stat-label">Spent</div><div class="dept-stat-val">₹${d.spent} Cr</div></div>
+        <div><div class="dept-stat-label">Remaining</div><div class="dept-stat-val">₹${d.budget-d.spent} Cr</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── SCHEME CARDS ──────────────────────────────────────────────────────
+function initSchemeCards() {
+  const el = document.getElementById('scheme-cards');
+  if (!el) return;
+  el.innerHTML = SCHEMES.map(s => {
+    const c = utilColor(s.comp);
+    return `<div class="scheme-card" onclick="showPage('talukas')" style="border-top:4px solid ${s.color}">
+      <div class="scheme-header">
+        <div><div class="scheme-name">${s.name}</div><div class="scheme-dept">${s.dept} · ${s.talukas} Talukas</div></div>
+        <div class="scheme-pct" style="color:${c}">${s.comp}%</div>
+      </div>
+      <div class="util-bar"><div class="util-fill" style="width:${s.comp}%;background:${s.color}"></div></div>
+      <div class="scheme-stats">
+        <div><div class="dept-stat-label">Budget</div><div class="dept-stat-val">₹${s.budget} Cr</div></div>
+        <div><div class="dept-stat-label">Spent</div><div class="dept-stat-val">₹${s.spent} Cr</div></div>
+        <div><div class="dept-stat-label">Beneficiaries</div><div class="dept-stat-val">${s.ben.toLocaleString()}</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── TALUKA PAGE ───────────────────────────────────────────────────────
+function initTalukaPage() {
+  renderMap('map-nodes-talukas');
+  const list = document.getElementById('taluka-list');
+  if (list) {
+    list.innerHTML = [...TALUKAS].sort((a,b)=>b.dpi-a.dpi).map(t =>
+      `<div onclick="selectTaluka('${t.id}')" id="tl-${t.id}" style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;cursor:pointer;border:1px solid transparent;transition:all 0.18s;margin-bottom:5px;background:#fff;">
+        <div style="width:10px;height:10px;border-radius:50%;background:${dpiColor(t.dpi)};flex-shrink:0"></div>
+        <div style="flex:1;font-size:12px;font-weight:800;color:var(--navy-dk)">${t.name}</div>
+        <div style="font-size:11px;color:var(--text-muted)">₹${t.spent} Cr</div>
+        <div style="font-size:13px;font-weight:900;color:${dpiColor(t.dpi)}">DPI ${t.dpi}</div>
+      </div>`
+    ).join('');
+  }
+}
+
+function selectTaluka(id) {
+  const t = TALUKAS.find(x=>x.id===id);
+  if (!t) return;
+  // Highlight list item
+  document.querySelectorAll('[id^="tl-"]').forEach(el => {
+    el.style.borderColor = 'transparent'; el.style.background = '#fff';
+  });
+  const li = document.getElementById('tl-'+id);
+  if (li) { li.style.borderColor='var(--saffron)'; li.style.background='var(--saffron-bg)'; }
+
+  const proj = PROJECTS.filter(p=>p.taluka===id);
+  const panel = document.getElementById('taluka-detail-panel');
+  if (!panel) return;
+  panel.innerHTML = `
+    <div class="card" style="border-top:4px solid var(--saffron)">
+      <div style="font-size:18px;font-weight:900;color:var(--navy-dk);font-family:'Noto Serif',serif;margin-bottom:4px">${t.name} Taluka</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:16px;font-weight:600">Development Profile · FY 2024-25</div>
+      <div class="taluka-kpi-grid">
+        <div class="taluka-kpi"><div class="taluka-kpi-label">Budget Allocation</div><div class="taluka-kpi-val">₹${t.budget} Cr</div></div>
+        <div class="taluka-kpi"><div class="taluka-kpi-label">Expenditure</div><div class="taluka-kpi-val">₹${t.spent} Cr</div></div>
+        <div class="taluka-kpi"><div class="taluka-kpi-label">Utilization</div><div class="taluka-kpi-val" style="color:${utilColor(t.util)}">${t.util}%</div></div>
+        <div class="taluka-kpi"><div class="taluka-kpi-label">DPI Score</div><div class="taluka-kpi-val" style="color:${dpiColor(t.dpi)}">${t.dpi}</div></div>
+        <div class="taluka-kpi"><div class="taluka-kpi-label">Active Projects</div><div class="taluka-kpi-val">${t.projects}</div></div>
+        <div class="taluka-kpi"><div class="taluka-kpi-label">Beneficiaries</div><div class="taluka-kpi-val">${t.ben.toLocaleString()}</div></div>
+        <div class="taluka-kpi"><div class="taluka-kpi-label">Active Schemes</div><div class="taluka-kpi-val">${t.schemes}</div></div>
+        <div class="taluka-kpi"><div class="taluka-kpi-label">Infra Spend</div><div class="taluka-kpi-val">₹${t.infra} Cr</div></div>
+      </div>
+    </div>
+    <div class="section-label" style="margin-top:16px">Projects in ${t.name}</div>
+    ${proj.length ? proj.map(p => `
+      <div class="project-card ${p.status}" style="margin-bottom:12px">
+        <div class="project-header">
+          <div><div class="project-name">${p.name}</div><div class="project-meta">${p.dept}</div></div>
+          <span class="tag ${p.status==='on_track'?'tag-green':'tag-orange'}">${p.status==='on_track'?'On Track':'Delayed'}</span>
+        </div>
+        <div class="project-stats">
+          <div><div class="project-stat-label">Total Cost</div><div class="project-stat-val">₹${p.cost} Cr</div></div>
+          <div><div class="project-stat-label">Spent</div><div class="project-stat-val">₹${p.spent} Cr</div></div>
+          <div><div class="project-stat-label">End Date</div><div class="project-stat-val">${p.end}</div></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:11px">
+          <span style="color:var(--text-muted)">Completion</span>
+          <span style="font-weight:900;color:${p.status==='on_track'?'var(--green)':'var(--danger)'}">${p.comp}%</span>
+        </div>
+        <div class="util-bar"><div class="util-fill" style="width:${p.comp}%;background:${p.status==='on_track'?'var(--green)':'var(--danger)'}"></div></div>
+        <div style="font-size:10px;color:var(--text-light);margin-top:5px">Contractor: ${p.contractor}</div>
+      </div>
+    `).join('') : `<div style="color:var(--text-muted);font-size:12px;padding:10px">No projects found for this taluka.</div>`}
+  `;
+}
+
+// ── PROJECT CARDS ─────────────────────────────────────────────────────
+function initProjectCards(filter) {
+  const el = document.getElementById('project-cards');
+  if (!el) return;
+  const list = filter === 'all' ? PROJECTS : PROJECTS.filter(p=>p.status===filter);
+  el.innerHTML = list.map(p => `
+    <div class="project-card ${p.status}">
+      <div class="project-header">
+        <div><div class="project-name">${p.name}</div><div class="project-meta">${p.dept} · ${TALUKAS.find(t=>t.id===p.taluka)?.name}</div></div>
+        <span class="tag ${p.status==='on_track'?'tag-green':'tag-orange'}">${p.status==='on_track'?'✓ On Track':'⚠ Delayed'}</span>
+      </div>
+      <div class="project-stats">
+        <div><div class="project-stat-label">Total Cost</div><div class="project-stat-val">₹${p.cost} Cr</div></div>
+        <div><div class="project-stat-label">Spent</div><div class="project-stat-val">₹${p.spent} Cr</div></div>
+        <div><div class="project-stat-label">Contractor</div><div class="project-stat-val" style="font-size:10px">${p.contractor}</div></div>
+        <div><div class="project-stat-label">Start Date</div><div class="project-stat-val">${p.start}</div></div>
+        <div><div class="project-stat-label">End Date</div><div class="project-stat-val">${p.end}</div></div>
+        <div><div class="project-stat-label">Status</div><div class="project-stat-val" style="color:${p.status==='on_track'?'var(--green)':'var(--danger)'}">${p.status==='on_track'?'On Track':'Delayed'}</div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+        <span style="font-size:11px;color:var(--text-muted)">Completion Progress</span>
+        <span style="font-size:14px;font-weight:900;color:${p.status==='on_track'?'var(--green)':'var(--danger)'}">${p.comp}%</span>
+      </div>
+      <div class="util-bar"><div class="util-fill" style="width:${p.comp}%;background:${p.status==='on_track'?'var(--green)':'var(--danger)'}"></div></div>
+    </div>
+  `).join('');
+}
+
+function filterProjects(filter, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  initProjectCards(filter);
+}
+
+// ── REVENUE CHART ─────────────────────────────────────────────────────
+let chartRevenue;
+function initRevenueChart() {
+  const ctx = document.getElementById('chart-revenue');
+  if (!ctx) return;
+  if (chartRevenue) chartRevenue.destroy();
+  const revData = TALUKAS.map(t => ({
+    name: t.name,
+    collected: Math.round(t.spent * 0.22),
+    target: Math.round(t.budget * 0.25)
+  }));
+  chartRevenue = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: revData.map(r=>r.name),
+      datasets: [
+        { label:'Target',    data: revData.map(r=>r.target),    backgroundColor:'rgba(0,48,135,0.12)', borderColor:'rgba(0,48,135,0.35)', borderWidth:1 },
+        { label:'Collected', data: revData.map(r=>r.collected), backgroundColor:'rgba(19,136,8,0.65)',  borderColor:'#138808',             borderWidth:1 }
+      ]
+    },
+    options: { responsive:true, plugins:{ legend:{ labels:{ color:'#2D2408', font:{size:11} } } }, scales:{ x:{ ticks:{color:'#9B8C6A',font:{size:9}} }, y:{ ticks:{color:'#9B8C6A',font:{size:10}} } } }
+  });
+}
+
+// ── ALERT CARDS ───────────────────────────────────────────────────────
+function initAlertCards() {
+  const el = document.getElementById('alert-cards');
+  if (!el) return;
+  el.innerHTML = ALERTS.map(a => {
+    const sc = {critical:'#C0392B',high:'#E67E22',medium:'#1A4A8A',low:'#138808'}[a.severity];
+    return `<div class="alert-card ${a.severity}">
+      <div class="alert-card-header">
+        <div class="severity-dot" style="background:${sc}"></div>
+        <div class="alert-title">${a.title}</div>
+        <span class="tag tag-orange" style="margin-left:auto;text-transform:uppercase;font-size:9px">${a.severity}</span>
+      </div>
+      <div class="alert-msg">${a.msg}</div>
+      <div class="alert-tags">
+        ${a.taluka ? `<span class="tag tag-navy">📍 ${a.taluka} Taluka</span>` : ''}
+        ${a.dept   ? `<span class="tag tag-navy">🏢 ${a.dept}</span>` : ''}
+        ${a.tags.map(t=>`<span class="tag tag-gold">${t}</span>`).join('')}
+        <span class="tag tag-green">🤖 AI Detected</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── AI ASSISTANT ──────────────────────────────────────────────────────
+let aiHistory = [];
+let aiOpen = false;
+
+function toggleAI() {
+  aiOpen = !aiOpen;
+  document.getElementById('ai-panel').classList.toggle('open', aiOpen);
+  if (aiOpen && aiHistory.length === 0) {
+    appendAIMsg('bot', 'Namaskar! I am your AI Governance Assistant for Pune District. I have full access to budget, scheme, taluka, and project data. How can I assist you today?');
+  }
+}
+
+function appendAIMsg(role, text) {
+  const el = document.getElementById('ai-messages');
+  const div = document.createElement('div');
+  div.className = `ai-msg ${role}`;
+  div.innerHTML = `<div class="ai-bubble">${text}</div>`;
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+  if (role === 'bot') aiHistory.push({ role:'assistant', content: text });
+  else aiHistory.push({ role:'user', content: text });
+}
+
+function showTyping() {
+  const el = document.getElementById('ai-messages');
+  const div = document.createElement('div');
+  div.className = 'ai-msg bot'; div.id = 'ai-typing';
+  div.innerHTML = `<div class="ai-bubble"><div class="ai-typing"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+  el.appendChild(div); el.scrollTop = el.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('ai-typing');
+  if (t) t.remove();
+}
+
+async function aiSend() {
+  const inp = document.getElementById('ai-input');
+  const q = inp.value.trim(); if (!q) return;
+  inp.value = '';
+  appendAIMsg('user', q);
+  showTyping();
+  try {
+    const msgs = aiHistory.filter(m=>m.role!=='assistant'||m===aiHistory[aiHistory.length-1]).slice(-10);
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:`You are the AI Governance Assistant for Pune District Collector, Maharashtra.
+Analyze governance data and give concise, actionable insights in 3-4 sentences.
+Key Data: Budget ₹8,420 Cr | Expenditure ₹5,876 Cr (69.8%) | Revenue ₹1,847 Cr / ₹2,100 Cr (87.9%)
+Alerts: Agriculture 55% utilization, Indapur 3 delayed projects, Velhe DPI 60.2 (critical), Education 54.7%
+Talukas by DPI: Haveli 78.2, Baramati 74.9, Shirur 72.8, Daund 70.3, Bhor 66.1, Maval 66.8, Purandar 62.4, Mulshi 61.4, Junnar 63.8, Velhe 60.2, Indapur 58.7, Ambegaon 54.1
+Departments at risk: Agriculture 55%, Education 54.7%, Water Supply 50%
+Schemes: JJM 55%, PMAY 58.9%, Crop Insurance 52.9% all below 60%
+Always give: specific data, actionable recommendations, and flag risks clearly.`,
+        messages: [...msgs, {role:'user',content:q}]
+      })
+    });
+    const data = await resp.json();
+    removeTyping();
+    const text = data.content?.map(b=>b.text||'').join('') || 'Unable to generate response.';
+    appendAIMsg('bot', text);
+  } catch(e) {
+    removeTyping();
+    appendAIMsg('bot', 'Network error. Please check your connection and try again.');
+  }
+}
+
+function aiQuick(q) {
+  document.getElementById('ai-input').value = q;
+  aiSend();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────
+showPage('home');
+</script>
+</body>
+</html>
